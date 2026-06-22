@@ -1,0 +1,178 @@
+platform:
+  - TikTok
+  - Instagram
+  - Reddit
+  - YouTube Shorts
+  - Pinterest
+  - Xiaohongshu
+  - Other
+
+content_format:
+  - before_after
+  - process_demo
+  - unboxing
+  - reaction
+  - educational_explainer
+  - meme
+  - community_question
+  - product_showcase
+  - comparison
+  - gift_guide
+  - tutorial
+  - ugc_showcase
+
+topic:
+  - pet_figurine
+  - dnd_miniature
+  - custom_figurine
+  - art_toy
+  - keycap
+  - anime_character
+  - couple_gift
+  - birthday_gift
+  - desk_decor
+  - ai_3d_model
+  - photo_to_3d
+  - text_to_3d
+  - sketch_to_3d
+  - personalized_gift
+  - material_quality
+  - price
+  - workflow
+
+hook_type:
+  - before_after_transformation
+  - emotional_hook
+  - problem_solution
+  - curiosity_gap
+  - process_reveal
+  - shock_or_surprise
+  - gift_scenario
+  - community_question
+  - technical_explainer
+  - trend_based
+
+cta_type:
+  - comment_idea
+  - ask_question
+  - visit_link
+  - follow_for_more
+  - share_with_friend
+  - save_for_later
+  - join_discussion
+  - no_cta
+
+pain_point:
+  - no_modeling_skills
+  - price_uncertainty
+  - likeness_concern
+  - quality_concern
+  - material_confusion
+  - delivery_time
+  - workflow_confusion
+  - gift_decision_anxiety
+  - trust_issue
+  - platform_confusion
+  - no_clear_use_case
+
+jujubit_opportunity:
+  - emphasize_no_modeling_needed
+  - show_before_after_transformation
+  - build_pet_gift_content
+  - build_dnd_miniature_content
+  - build_keycap_content
+  - explain_price_and_materials
+  - show_making_process
+  - create_reddit_qa_content
+  - create_gift_scenario_content
+  - encourage_user_generated_ideas
+  - build_trust_with_real_outputs
+  - create_beginner_friendly_education
+
+mention_type:
+  - brand_mention
+  - competitor_mention
+  - category_discussion
+  - user_complaint
+  - product_question
+  - trend_discussion
+  - community_discussion
+  - creator_content
+
+sentiment:
+  - positive
+  - neutral
+  - negative
+  - mixed
+  - unclear
+
+risk_level:
+  - none
+  - low
+  - medium
+  - high
+  - critical
+
+risk_type:
+  - none
+  - product_quality
+  - price
+  - delivery
+  - trust
+  - copyright
+  - privacy
+  - safety
+  - misinformation
+  - community_backlash
+  - platform_policy
+
+urgency:
+  - monitor_only
+  - respond_when_needed
+  - prepare_response
+  - escalate
+
+brand_relevance:
+  - direct
+  - indirect
+  - category_level
+  - competitor_only
+  - irrelevant
+
+opportunity_type:
+  - demand_signal
+  - trust_barrier
+  - education_gap
+  - viral_format
+  - community_entry
+  - competitor_gap
+  - risk_response
+
+keyword_group_type:
+  - brand_keywords
+  - category_keywords
+  - use_case_keywords
+  - pain_point_keywords
+  - risk_keywords
+  - competitor_keywords
+  - trend_keywords
+
+target_type:
+  - own_brand
+  - competitor
+  - keyword_cluster
+  - pain_point
+  - risk_topic
+  - platform_community
+  - creator
+  - trend
+
+priority:
+  - high
+  - medium
+  - low
+
+status:
+  - active
+  - paused
+  - archived

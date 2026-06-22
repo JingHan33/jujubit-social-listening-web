@@ -1,0 +1,19 @@
+{
+  "name": "jujubit-social-listening-web",
+  "version": "0.4.0",
+  "private": true,
+  "description": "Local-first social listening and public opinion monitoring workbench for Jujubit.",
+  "scripts": {
+    "build": "rm -rf dist && mkdir -p dist && cp -R web/* dist/",
+    "preview": "python3 -m http.server 4173 --directory dist",
+    "dev": "python3 -m http.server 5173 --directory web"
+  },
+  "keywords": [
+    "social-listening",
+    "public-opinion-monitoring",
+    "jujubit",
+    "static-site"
+  ],
+  "license": "UNLICENSED"
+}
+

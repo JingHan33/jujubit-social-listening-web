@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Jujubit 舆情监测与社媒监听工作台</title>
+    <link rel="stylesheet" href="assets/styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="app-header">
+        <div>
+          <p class="eyebrow">本地手动研究工作台 / Local manual research workbench</p>
+          <h1>
+            Jujubit 舆情监测与社媒监听工作台
+            <span>Public Opinion Monitoring & Social Listening Tool</span>
+          </h1>
+          <p class="subtitle">用于手动收集公开社媒案例、判断舆情情绪、识别风险、追踪竞品和生成周报。所有数据均由人工录入或 CSV 导入，不抓取平台数据。</p>
+        </div>
+        <div class="header-actions">
+          <button class="button secondary" id="newExampleBtn" type="button">新建案例</button>
+          <label class="button secondary" for="csvFileInput">导入案例 CSV</label>
+          <input class="visually-hidden" id="csvFileInput" type="file" accept=".csv,text/csv">
+          <button class="button primary" id="exportCsvBtn" type="button">导出案例 CSV</button>
+          <button class="button danger" id="clearAllBtn" type="button">清空案例</button>
+        </div>
+      </header>
+
+      <section class="notice" aria-label="Local storage notice">
+        <strong>本地保存提醒：</strong>
+        数据只保存在当前浏览器 localStorage。请定期导出 CSV/JSON 备份。此工具不会访问社媒链接、不会抓取页面、不会调用外部 API。
+      </section>
+
+      <details class="workbench-section" open>
+        <summary>研究目标 Research Brief</summary>
+        <div class="section-body research-brief">
+          <label>
+            <span>本周研究目标 Research goal</span>
+            <input id="briefGoal" type="text" placeholder="例如：验证宠物公仔和 DND miniature 的内容机会">
+          </label>
+          <label>
+            <span>采样范围 Sampling scope</span>
+            <textarea id="briefScope" rows="2" placeholder="例如：TikTok 小红书 Reddit 各收集 10 条高相关案例"></textarea>
+          </label>
+          <label>
+            <span>重点问题 Key questions</span>
+            <textarea id="briefQuestions" rows="2" placeholder="例如：用户最担心价格 还是真实还原度"></textarea>
+          </label>
+          <button class="button primary compact" id="saveBriefBtn" type="button">保存研究目标</button>
+        </div>
+      </details>
+
+      <details class="workbench-section" open>
+        <summary>舆情预警中心 Alert Center</summary>
+        <div class="section-body">
+          <section class="summary-grid alert-grid" aria-label="Alert center">
+            <article class="summary-card danger-card">
+              <span>高风险样本数</span>
+              <strong id="highRiskCount">0</strong>
+            </article>
+            <article class="summary-card danger-card">
+              <span>负面样本数</span>
+              <strong id="negativeCount">0</strong>
+            </article>
+            <article class="summary-card warning-card">
+              <span>需准备回应</span>
+              <strong id="prepareResponseCount">0</strong>
+            </article>
+            <article class="summary-card danger-card">
+              <span>需升级处理</span>
+              <strong id="escalateCount">0</strong>
+            </article>
+            <article class="summary-card">
+              <span>最常见风险类型</span>
+              <strong id="commonRiskType">暂无</strong>
+            </article>
+            <article class="summary-card danger-card">
+              <span>直接品牌负面</span>
+              <strong id="directBrandNegativeCount">0</strong>
+            </article>
+          </section>
+          <div class="alert-list-wrap">
+            <h2>规则预警 Rule-based alerts</h2>
+            <ul id="alertList" class="alert-list"></ul>
+          </div>
+        </div>
+      </details>
+
+      <details class="workbench-section" open>
+        <summary>半自动化助手 Semi-Automation Assistant</summary>
+        <div class="section-body">
+          <section class="summary-grid automation-grid" aria-label="Semi automation summary">
+            <article class="summary-card danger-card">
+              <span>最高风险分</span>
+              <strong id="topRiskScore">0</strong>
+            </article>
+            <article class="summary-card warning-card">
+              <span>高优先级样本</span>
+              <strong id="highPriorityCount">0</strong>
+            </article>
+            <article class="summary-card">
+              <span>关键词命中</span>
+              <strong id="keywordMatchCount">0</strong>
+            </article>
+            <article class="summary-card warning-card">
+              <span>待补全样本</span>
+              <strong id="incompleteCaseCount">0</strong>
+            </article>
+          </section>
+
+          <div class="automation-layout">
+            <article class="assistant-card">
+              <h2>风险优先队列 Risk Queue</h2>
+              <ul id="riskQueueList" class="assistant-list"></ul>
+            </article>
+            <article class="assistant-card">
+              <h2>关键词命中 Keyword Match</h2>
+              <ul id="keywordMatchList" class="assistant-list"></ul>
+            </article>
+            <article class="assistant-card">
+              <h2>字段补全提醒 Field Gaps</h2>
+              <ul id="fieldGapList" class="assistant-list"></ul>
+            </article>
+            <article class="assistant-card">
+              <h2>每周采样计划 Sampling Plan</h2>
+              <ul id="samplingPlanList" class="assistant-list"></ul>
+            </article>
+          </div>
+
+          <div class="search-generator">
+            <div>
+              <h2>平台搜索入口生成器 Platform Search Link Generator</h2>
+              <p class="muted">只生成搜索链接，不自动访问、不抓取、不读取页面。</p>
+            </div>
+            <div class="field-grid three">
+              <label>
+                <span>选择关键词组 Keyword group</span>
+                <select id="searchKeywordGroup"></select>
+              </label>
+              <label>
+                <span>或手动输入关键词 Manual keyword</span>
+                <input id="manualSearchKeyword" type="text" placeholder="pet figurine / bad quality / Hero Forge">
+              </label>
+              <button class="button primary" id="generateSearchLinksBtn" type="button">生成搜索入口</button>
+            </div>
+            <ul id="searchLinksList" class="search-links-list"></ul>
+          </div>
+        </div>
+      </details>
+
+      <details class="workbench-section" open>
+        <summary>案例录入 Add Case</summary>
+        <div class="section-body">
+          <form id="exampleForm" class="example-form expanded-form">
+            <input id="editingIndex" type="hidden">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">案例录入 / Case entry</p>
+                <h2 id="formHeading">新增社媒与舆情案例</h2>
+              </div>
+              <button class="button secondary compact" id="resetFormBtn" type="button">重置表单</button>
+            </div>
+
+            <fieldset>
+              <legend>来源 Source</legend>
+              <label>
+                <span>链接 URL</span>
+                <input id="url" name="url" type="url" placeholder="https://..." required>
+                <small id="urlWarning" class="field-help"></small>
+              </label>
+              <div class="field-grid four">
+                <label>
+                  <span>平台 Platform</span>
+                  <select id="platform" name="platform"></select>
+                </label>
+                <label>
+                  <span>来源账号 Source</span>
+                  <input id="source_or_account" name="source_or_account" type="text" placeholder="@account / subreddit / board">
+                </label>
+                <label>
+                  <span>发布时间 Published</span>
+                  <input id="published_date" name="published_date" type="date">
+                </label>
+                <label>
+                  <span>收集日期 Collection</span>
+                  <input id="collection_date" name="collection_date" type="date">
+                </label>
+              </div>
+              <label>
+                <span>标题或文案 Title or caption</span>
+                <textarea id="title_or_caption" name="title_or_caption" rows="3" placeholder="可见标题 caption 或手动摘要"></textarea>
+              </label>
+            </fieldset>
+
+            <fieldset>
+              <legend>可见数据 Metrics</legend>
+              <label>
+                <span>数据说明 Visible metrics</span>
+                <input id="visible_metrics" name="visible_metrics" type="text" placeholder="例如：likes hidden; saves visible">
+              </label>
+              <div class="field-grid five">
+                <label><span>点赞 Likes</span><input id="likes" name="likes" type="number" min="0" inputmode="numeric"></label>
+                <label><span>评论 Comments</span><input id="comments" name="comments" type="number" min="0" inputmode="numeric"></label>
+                <label><span>分享 Shares</span><input id="shares" name="shares" type="number" min="0" inputmode="numeric"></label>
+                <label><span>收藏 Saves</span><input id="saves" name="saves" type="number" min="0" inputmode="numeric"></label>
+                <label><span>浏览 Views</span><input id="views" name="views" type="number" min="0" inputmode="numeric"></label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>内容分类 Content Classification</legend>
+              <div class="field-grid four">
+                <label><span>内容形式 Content format</span><select id="content_format" name="content_format"></select></label>
+                <label><span>主题 Topic</span><select id="topic" name="topic"></select></label>
+                <label><span>Hook 类型</span><select id="hook_type" name="hook_type"></select></label>
+                <label><span>CTA 类型</span><select id="cta_type" name="cta_type"></select></label>
+                <label><span>用户痛点 Pain point</span><select id="pain_point" name="pain_point"></select></label>
+                <label><span>提及类型 Mention type</span><select id="mention_type" name="mention_type"></select></label>
+              </div>
+              <div class="field-grid two">
+                <label><span>Hook 文案 Hook text</span><textarea id="hook_text" name="hook_text" rows="2"></textarea></label>
+                <label><span>CTA 文案 CTA text</span><textarea id="cta_text" name="cta_text" rows="2"></textarea></label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>舆情判断 Public Opinion</legend>
+              <div class="field-grid five">
+                <label><span>舆情情绪 Sentiment</span><select id="sentiment" name="sentiment"></select></label>
+                <label><span>风险等级 Risk level</span><select id="risk_level" name="risk_level"></select></label>
+                <label><span>风险类型 Risk type</span><select id="risk_type" name="risk_type"></select></label>
+                <label><span>紧急程度 Urgency</span><select id="urgency" name="urgency"></select></label>
+                <label><span>品牌相关性 Brand relevance</span><select id="brand_relevance" name="brand_relevance"></select></label>
+              </div>
+              <div class="field-grid two">
+                <label><span>情绪判断原因 Sentiment reason</span><textarea id="sentiment_reason" name="sentiment_reason" rows="2"></textarea></label>
+                <label><span>建议回应 Recommended response</span><textarea id="recommended_response" name="recommended_response" rows="2"></textarea></label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>竞品监控 Competitor Watch</legend>
+              <div class="field-grid four">
+                <label><span>竞品名称 Competitor name</span><input id="competitor_name" name="competitor_name" type="text"></label>
+                <label><span>竞品类别 Competitor category</span><input id="competitor_category" name="competitor_category" type="text" placeholder="例如：custom figurine / marketplace"></label>
+                <label><span>内容角度 Content angle</span><input id="content_angle" name="content_angle" type="text"></label>
+                <label><span>产品/Offer</span><input id="offer_or_product" name="offer_or_product" type="text"></label>
+              </div>
+              <div class="field-grid two">
+                <label><span>受众反应 Audience reaction</span><textarea id="audience_reaction" name="audience_reaction" rows="2"></textarea></label>
+                <label><span>Jujubit 反击角度 Counter angle</span><textarea id="jujubit_counter_angle" name="jujubit_counter_angle" rows="2"></textarea></label>
+                <label><span>竞品强项 Strength</span><textarea id="competitor_strength" name="competitor_strength" rows="2"></textarea></label>
+                <label><span>竞品弱项 Weakness</span><textarea id="competitor_weakness" name="competitor_weakness" rows="2"></textarea></label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>内容机会 Content Opportunity</legend>
+              <div class="field-grid four">
+                <label><span>机会类型 Opportunity type</span><select id="opportunity_type" name="opportunity_type"></select></label>
+                <label><span>需求信号 Demand signal</span><input id="demand_signal" name="demand_signal" type="text"></label>
+                <label><span>信任障碍 Trust barrier</span><input id="trust_barrier" name="trust_barrier" type="text"></label>
+                <label><span>教育缺口 Education gap</span><input id="education_gap" name="education_gap" type="text"></label>
+              </div>
+              <div class="field-grid two">
+                <label><span>爆款形式 Viral format</span><input id="viral_format" name="viral_format" type="text"></label>
+                <label><span>建议内容角度 Suggested content angle</span><textarea id="suggested_content_angle" name="suggested_content_angle" rows="2"></textarea></label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>洞察 Insight</legend>
+              <div class="field-grid three">
+                <label><span>为什么有效 Why it works</span><textarea id="why_it_works" name="why_it_works" rows="3"></textarea></label>
+                <label><span>Jujubit 可借鉴点 Takeaway</span><textarea id="jujubit_takeaway" name="jujubit_takeaway" rows="3"></textarea></label>
+                <label><span>备注 Notes</span><textarea id="notes" name="notes" rows="3"></textarea></label>
+              </div>
+            </fieldset>
+
+            <div class="form-actions">
+              <button class="button primary" id="saveExampleBtn" type="submit">保存案例</button>
+              <button class="button danger" id="deleteEditingBtn" type="button" hidden>删除当前案例</button>
+            </div>
+          </form>
+        </div>
+      </details>
+
+      <details class="workbench-section" open>
+        <summary>数据统计 Summary</summary>
+        <div class="section-body">
+          <section class="summary-grid" aria-label="Summary statistics">
+            <article class="summary-card"><span>总案例</span><strong id="totalExamples">0</strong></article>
+            <article class="summary-card"><span>覆盖平台</span><strong id="platformsCovered">0</strong></article>
+            <article class="summary-card"><span>最高频平台</span><strong id="topPlatform">暂无</strong></article>
+            <article class="summary-card"><span>最高频主题</span><strong id="topTopic">暂无</strong></article>
+            <article class="summary-card"><span>最高频形式</span><strong id="topFormat">暂无</strong></article>
+            <article class="summary-card"><span>最高频痛点</span><strong id="topPainPoint">暂无</strong></article>
+            <article class="summary-card"><span>平均互动分</span><strong id="avgEngagement">0</strong></article>
+          </section>
+
+          <section class="count-grid wide-counts" aria-label="Distribution counts">
+            <article class="count-card"><h2>平台 Platform</h2><ul id="platformCounts"></ul></article>
+            <article class="count-card"><h2>主题 Topic</h2><ul id="topicCounts"></ul></article>
+            <article class="count-card"><h2>内容形式 Format</h2><ul id="formatCounts"></ul></article>
+            <article class="count-card"><h2>用户痛点 Pain point</h2><ul id="painPointCounts"></ul></article>
+            <article class="count-card"><h2>舆情情绪 Sentiment</h2><ul id="sentimentCounts"></ul></article>
+            <article class="count-card"><h2>风险等级 Risk level</h2><ul id="riskLevelCounts"></ul></article>
+            <article class="count-card"><h2>风险类型 Risk type</h2><ul id="riskTypeCounts"></ul></article>
+            <article class="count-card"><h2>紧急程度 Urgency</h2><ul id="urgencyCounts"></ul></article>
+            <article class="count-card"><h2>品牌相关性 Brand relevance</h2><ul id="brandRelevanceCounts"></ul></article>
+            <article class="count-card"><h2>提及类型 Mention type</h2><ul id="mentionTypeCounts"></ul></article>
+            <article class="count-card"><h2>竞品名称 Competitor</h2><ul id="competitorCounts"></ul></article>
+            <article class="count-card"><h2>机会类型 Opportunity</h2><ul id="opportunityCounts"></ul></article>
+          </section>
+        </div>
+      </details>
+
+      <details class="workbench-section" open>
+        <summary>案例库 Case Library</summary>
+        <div class="section-body table-panel">
+          <div class="filter-bar dense-filter">
+            <label class="search-field"><span>搜索</span><input id="searchInput" type="search" placeholder="搜索标题 来源 hook 舆情原因 竞品 备注"></label>
+            <label><span>平台</span><select id="filterPlatform"></select></label>
+            <label><span>形式</span><select id="filterFormat"></select></label>
+            <label><span>主题</span><select id="filterTopic"></select></label>
+            <label><span>Hook</span><select id="filterHookType"></select></label>
+            <label><span>CTA</span><select id="filterCtaType"></select></label>
+            <label><span>痛点</span><select id="filterPainPoint"></select></label>
+            <label><span>情绪</span><select id="filterSentiment"></select></label>
+            <label><span>风险</span><select id="filterRiskLevel"></select></label>
+            <label><span>紧急</span><select id="filterUrgency"></select></label>
+            <label><span>品牌相关</span><select id="filterBrandRelevance"></select></label>
+            <label><span>提及类型</span><select id="filterMentionType"></select></label>
+            <label><span>机会类型</span><select id="filterOpportunityType"></select></label>
+          </div>
+          <div id="statusBar" class="status-bar" role="status" aria-live="polite">0 条可见 | 0 条已保存</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>平台</th>
+                  <th>来源</th>
+                  <th>标题/文案</th>
+                  <th>提及类型</th>
+                  <th>情绪</th>
+                  <th>风险等级</th>
+                  <th>风险分</th>
+                  <th>风险类型</th>
+                  <th>紧急</th>
+                  <th>品牌相关</th>
+                  <th>主题</th>
+                  <th>痛点</th>
+                  <th>关键词命中</th>
+                  <th>优先级</th>
+                  <th>竞品</th>
+                  <th>机会</th>
+                  <th>互动分</th>
+                  <th>URL</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="recordsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details class="workbench-section">
+        <summary>关键词库 Keyword Library</summary>
+        <div class="section-body split-panel">
+          <form id="keywordForm" class="mini-form">
+            <input id="keywordEditingIndex" type="hidden">
+            <div class="field-grid two">
+              <label><span>关键词组名称</span><input id="keyword_group_name" type="text" required></label>
+              <label><span>关键词组类型</span><select id="keyword_group_type"></select></label>
+              <label><span>优先级 Priority</span><select id="keyword_priority"></select></label>
+              <label><span>需检查平台 Platforms</span><input id="platforms_to_check" type="text" placeholder="TikTok, Xiaohongshu, Reddit"></label>
+            </div>
+            <label><span>关键词 Keywords</span><textarea id="keywords" rows="3" placeholder="Jujubit, AI figurine, custom figurine"></textarea></label>
+            <label><span>搜索备注 Search notes</span><textarea id="search_notes" rows="2"></textarea></label>
+            <div class="form-actions">
+              <button class="button primary" id="saveKeywordBtn" type="submit">保存关键词组</button>
+              <button class="button secondary" id="resetKeywordBtn" type="button">重置</button>
+              <button class="button secondary" id="exportKeywordsCsvBtn" type="button">导出 CSV</button>
+              <button class="button secondary" id="exportKeywordsJsonBtn" type="button">导出 JSON</button>
+            </div>
+          </form>
+          <div class="table-wrap compact-table">
+            <table>
+              <thead><tr><th>名称</th><th>类型</th><th>关键词</th><th>平台</th><th>优先级</th><th>备注</th><th>操作</th></tr></thead>
+              <tbody id="keywordTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details class="workbench-section">
+        <summary>监听对象库 Monitoring Targets</summary>
+        <div class="section-body split-panel">
+          <form id="targetForm" class="mini-form">
+            <input id="targetEditingIndex" type="hidden">
+            <div class="field-grid three">
+              <label><span>对象类型 Target type</span><select id="target_type"></select></label>
+              <label><span>对象名称 Target name</span><input id="target_name" type="text" required></label>
+              <label><span>优先级 Priority</span><select id="target_priority"></select></label>
+              <label><span>状态 Status</span><select id="target_status"></select></label>
+              <label><span>关键词 Target keywords</span><input id="target_keywords" type="text"></label>
+              <label><span>平台 Target platforms</span><input id="target_platforms" type="text"></label>
+            </div>
+            <label><span>追踪目的 Tracking purpose</span><textarea id="tracking_purpose" rows="2"></textarea></label>
+            <label><span>负责人备注 Owner notes</span><textarea id="owner_notes" rows="2"></textarea></label>
+            <div class="form-actions">
+              <button class="button primary" id="saveTargetBtn" type="submit">保存监听对象</button>
+              <button class="button secondary" id="resetTargetBtn" type="button">重置</button>
+            </div>
+          </form>
+          <div class="table-wrap compact-table">
+            <table>
+              <thead><tr><th>类型</th><th>名称</th><th>关键词</th><th>平台</th><th>目的</th><th>优先级</th><th>状态</th><th>备注</th><th>操作</th></tr></thead>
+              <tbody id="targetTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details class="workbench-section">
+        <summary>报告生成 Report Generator</summary>
+        <div class="section-body report-grid">
+          <article class="report-card">
+            <div class="report-heading">
+              <h2>周度洞察摘要 Weekly Insight</h2>
+              <div><button class="button secondary compact" id="generateWeeklyBtn" type="button">生成</button><button class="button primary compact" data-copy-report="weeklyReport" type="button">复制 Markdown</button></div>
+            </div>
+            <textarea id="weeklyReport" rows="18"></textarea>
+          </article>
+          <article class="report-card">
+            <div class="report-heading">
+              <h2>舆情简报 Public Opinion Brief</h2>
+              <div><button class="button secondary compact" id="generateOpinionBtn" type="button">生成</button><button class="button primary compact" data-copy-report="opinionReport" type="button">复制 Markdown</button></div>
+            </div>
+            <textarea id="opinionReport" rows="18"></textarea>
+          </article>
+          <article class="report-card">
+            <div class="report-heading">
+              <h2>内容测试计划 Content Test Plan</h2>
+              <div><button class="button secondary compact" id="generateContentPlanBtn" type="button">生成</button><button class="button primary compact" data-copy-report="contentPlanReport" type="button">复制 Markdown</button></div>
+            </div>
+            <textarea id="contentPlanReport" rows="18"></textarea>
+          </article>
+        </div>
+      </details>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="assets/app.js"></script>
+  </body>
+</html>
